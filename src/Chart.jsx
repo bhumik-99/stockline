@@ -3,7 +3,6 @@ import { dateAt, historyLength } from './planning.js';
 
 const number = new Intl.NumberFormat('en-US');
 const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const colors = { actual: '#77758a', expected: '#6a4ed0', low: '#eee8ff', stock: '#6a4ed0', base: '#9b96a9', risk: '#cf5b50' };
 
 export function Chart({ demand, plan, baseline, mode, showBaseline }) {
   const canvas = useRef(null);
@@ -39,6 +38,8 @@ export function Chart({ demand, plan, baseline, mode, showBaseline }) {
 
   useEffect(() => {
     const ctx = canvas.current.getContext('2d');
+    const palette = getComputedStyle(canvas.current);
+    const color = (name) => palette.getPropertyValue(`--${name}`).trim();
     const scale = window.devicePixelRatio || 1;
     canvas.current.width = Math.round(size.width * scale);
     canvas.current.height = Math.round(size.height * scale);
@@ -60,8 +61,8 @@ export function Chart({ demand, plan, baseline, mode, showBaseline }) {
 
     for (let tick = 0; tick <= 4; tick++) {
       const value = ceiling * tick / 4;
-      line([[padding.left, y(value)], [padding.left + width, y(value)]], '#eae8e3', [], 1);
-      ctx.fillStyle = '#666575';
+      line([[padding.left, y(value)], [padding.left + width, y(value)]], color('divider'), [], 1);
+      ctx.fillStyle = color('muted');
       ctx.textAlign = 'right';
       ctx.fillText(number.format(value), padding.left - 8, y(value));
     }
@@ -75,8 +76,8 @@ export function Chart({ demand, plan, baseline, mode, showBaseline }) {
 
     if (isStock) {
       const stops = ctx.createLinearGradient(0, padding.top, 0, y(0));
-      stops.addColorStop(0, '#e6ddff');
-      stops.addColorStop(1, '#f9f6ff');
+      stops.addColorStop(0, color('chart-fill-top'));
+      stops.addColorStop(1, color('chart-fill-bottom'));
       const points = future.map((row, i) => [x(i), y(row.stock)]);
       ctx.beginPath();
       ctx.moveTo(x(0), y(0));
@@ -85,13 +86,13 @@ export function Chart({ demand, plan, baseline, mode, showBaseline }) {
       ctx.closePath();
       ctx.fillStyle = stops;
       ctx.fill();
-      if (showBaseline) line(baseline.trace.map((row, i) => [x(i), y(row.stock)]), colors.base, [5, 5], 1.6);
-      line(points, colors.stock);
+      if (showBaseline) line(baseline.trace.map((row, i) => [x(i), y(row.stock)]), color('chart-base'), [5, 5], 1.6);
+      line(points, color('accent'));
       future.forEach((row, i) => {
         if (row.short > 0) {
           ctx.beginPath();
           ctx.arc(x(i), y(0), 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = colors.risk;
+          ctx.fillStyle = color('chart-risk');
           ctx.fill();
         }
       });
@@ -101,19 +102,19 @@ export function Chart({ demand, plan, baseline, mode, showBaseline }) {
       future.forEach((row, i) => i ? ctx.lineTo(x(offset + i), y(row.high)) : ctx.moveTo(x(offset + i), y(row.high)));
       [...future].reverse().forEach((row, i) => ctx.lineTo(x(rows.length - 1 - i), y(row.low)));
       ctx.closePath();
-      ctx.fillStyle = colors.low;
+      ctx.fillStyle = color('chart-band');
       ctx.fill();
-      line([[x(offset), padding.top], [x(offset), y(0)]], '#b4a6db', [4, 4], 1);
-      line(historical.map((row, i) => [x(i), y(row.units)]), colors.actual);
-      line(future.map((row, i) => [x(offset + i), y(row.expected)]), colors.expected);
-      if (showBaseline) line(demand.baseline.map((value, i) => [x(offset + i), y(value)]), colors.base, [5, 5], 1.6);
+      line([[x(offset), padding.top], [x(offset), y(0)]], color('chart-cursor'), [4, 4], 1);
+      line(historical.map((row, i) => [x(i), y(row.units)]), color('chart-actual'));
+      line(future.map((row, i) => [x(offset + i), y(row.expected)]), color('accent'));
+      if (showBaseline) line(demand.baseline.map((value, i) => [x(offset + i), y(value)]), color('chart-base'), [5, 5], 1.6);
     }
 
     if (index !== null) {
-      line([[x(index), padding.top], [x(index), y(0)]], '#b4a6db', [4, 4], 1);
+      line([[x(index), padding.top], [x(index), y(0)]], color('chart-cursor'), [4, 4], 1);
       ctx.beginPath();
       ctx.arc(x(index), y(selected.stock ?? selected.expected ?? selected.units), 4, 0, Math.PI * 2);
-      ctx.fillStyle = colors.expected;
+      ctx.fillStyle = color('accent');
       ctx.fill();
     }
   });

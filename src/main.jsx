@@ -125,7 +125,6 @@ function App() {
         <section className="intro">
           <div className="intro-art" aria-hidden="true"><i /><i /><i /><i /><i /><b /></div>
           <div className="intro-copy">
-            <div className="intro-label"><Activity size={15} /> DEMAND &amp; INVENTORY INTELLIGENCE</div>
             <h1>Inventory planning</h1>
             <p>Forecast demand, stress-test replenishment, and see the cost of every decision.</p>
           </div>
@@ -148,11 +147,11 @@ function App() {
           <Metric label="Scenario demand" value={integer.format(current.demand)}
             note={`Units across ${horizon} days`} Icon={Package} />
           <Metric label="Stockout probability" value={percentage.format(current.risk)}
-            note={`${signed(variance)} pp vs. default policy`} Icon={Activity} tone={current.risk >= 0.5 ? 'warning' : 'lavender'} />
+            note={`${signed(variance)} pp vs. default policy`} Icon={Activity} tone={current.risk >= 0.5 ? 'warning' : 'accent'} />
           <Metric label="Expected fill rate" value={percentage.format(current.averageFill)}
             note="Share of demand fulfilled" Icon={TrendingUp} tone="green" />
           <Metric label="Expected policy cost" value={money.format(current.expectedCost)}
-            note={`80% range · ${money.format(current.costRange[0])}–${money.format(current.costRange[1])}`} Icon={Wallet} tone="lavender" />
+            note={`80% range · ${money.format(current.costRange[0])}–${money.format(current.costRange[1])}`} Icon={Wallet} tone="accent" />
         </section>
 
         <section className="workbench" aria-label="Scenario workspace">
@@ -171,6 +170,7 @@ function App() {
               {isStock ? <span><i className="short-dot" />Stockout day</span> : <>
                 <span><i className="actual-line" />Actuals</span><span><i className="band-dot" />P10–P90</span>
               </>}
+              {showBaseline && <span><i className="baseline-line" />{isStock ? 'Default policy' : 'Seasonal baseline'}</span>}
               <label><input type="checkbox" checked={showBaseline} onChange={(event) => setShowBaseline(event.target.checked)} />
                 {isStock ? 'Compare default' : 'Compare seasonal baseline'}
               </label>
